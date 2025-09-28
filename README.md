@@ -1,63 +1,65 @@
 # KipuBank
 
-## Descripción
+## Description
 
-KipuBank es un contrato inteligente simple para administrar bóvedas personales de ETH. Los usuarios pueden **depositar** ETH en su saldo interno y **retirar** hasta un límite por transacción. El contrato aplica además un **límite global de fondos** (`bankCap`) que se fija en el despliegue.
+KipuBank is a simple smart contract that manages personal ETH vaults. Users can **deposit** ETH into their internal balance and **withdraw** up to a fixed limit per transaction. The contract also enforces a **global deposit cap** (`bankCap`), which is set during deployment.
 
-El código sigue buenas prácticas de seguridad: errores personalizados, patrón **checks-effects-interactions**, un `nonReentrant` guard simple y transferencias nativas con `call` verificando el `success`.
-
----
-
-## Contrato deployeado en sepolia:
-* 
-
-## Características principales
-
-* Depósitos por usuario usando `deposit()` (función `external payable`).
-* Retiros por usuario con un tope por transacción (`maxWithdraw`) fijado en el constructor.
-* Límite global de fondos (`bankCap`) fijado en el constructor.
-* Eventos en depósitos y retiros (`SuccessfulDeposit`, `SuccessfulWithdrawal`).
-* Contadores: `totalDeposits` y `totalWithdrawals`.
-* Errores personalizados: `DepositLimitExceeded`, `InsufficientBalance`, `WithdrawLimitExceeded`, `NativeTransferFailed`, `ZeroDeposit`.
-* Función `getBalance(address)` como `external view`.
-* `receive()` y `fallback()` revertiendo para forzar uso de `deposit()`.
+The code follows security best practices: custom errors, the **checks-effects-interactions** pattern, a simple `nonReentrant` guard, and native transfers using `call` with a `success` check.
 
 ---
 
-## Prerrequisitos
-
-* Node.js (opcional, si usas scripts JS).
-* Foundry (recomendado): `forge`, `cast`, `anvil` — instrucciones: [https://book.getfoundry.sh/](https://book.getfoundry.sh/)
-* Alternativa: Remix o Hardhat.
+## Contract address:
+0xEAEE4206A0d7260e2033C9F669e320D41bE4A335
 
 ---
 
-## Archivos importantes
+## Key Features
 
-* `contracts/KipuBank.sol` — contrato principal.
-* `test/` — (recomendado) tests usando Forge/Foundry.
-* `scripts/` — (opcional) scripts de despliegue.
+* User deposits with `deposit()` (external payable function).
+* User withdrawals with a per-transaction cap (`maxWithdraw`) set in the constructor.
+* Global deposit limit (`bankCap`) set in the constructor.
+* Events emitted on deposits and withdrawals (`SuccessfulDeposit`, `SuccessfulWithdrawal`).
+* Counters: `totalDeposits` and `totalWithdrawals`.
+* Custom errors: `DepositLimitExceeded`, `InsufficientBalance`, `WithdrawLimitExceeded`, `NativeTransferFailed`, `ZeroDeposit`.
+* `getBalance(address)` as an external view function.
+* `receive()` and `fallback()` revert to enforce usage of `deposit()`.
 
 ---
 
-## Compilar y ejecutar tests (Foundry)
+## Prerequisites
 
-1. Inicializar proyecto Foundry (si no lo hiciste):
+* Node.js (optional, if using JS scripts).
+* Foundry (recommended): `forge`, `cast`, `anvil` — see instructions at [https://book.getfoundry.sh/](https://book.getfoundry.sh/)
+* Alternative: Remix or Hardhat.
+
+---
+
+## Important Files
+
+* `contracts/KipuBank.sol` — main contract.
+* `test/` — (recommended) tests using Forge/Foundry.
+* `scripts/` — (optional) deployment scripts.
+
+---
+
+## Build and Run Tests (Foundry)
+
+1. Initialize a new Foundry project (if not already):
 
 ```bash
 forge init kipu-bank
 cd kipu-bank
 ```
 
-2. Copiar `contracts/KipuBank.sol` en la carpeta `contracts/`.
+2. Copy `contracts/KipuBank.sol` into the `contracts/` folder.
 
-3. Compilar:
+3. Compile:
 
 ```bash
 forge build
 ```
 
-4. Ejecutar tests (si añadiste tests):
+4. Run tests (if you add tests):
 
 ```bash
 forge test
@@ -65,81 +67,81 @@ forge test
 
 ---
 
-## Despliegue local con Anvil (Foundry)
+## Local Deployment with Anvil (Foundry)
 
-1. Levantar Anvil en una terminal:
+1. Start Anvil in a terminal:
 
 ```bash
 anvil
 ```
 
-Anvil mostrará cuentas con claves privadas y una RPC en `http://127.0.0.1:8545`.
+Anvil will output accounts with private keys and an RPC at `http://127.0.0.1:8545`.
 
-2. Desplegar usando `forge create` (ejemplo):
+2. Deploy using `forge create` (example):
 
 ```bash
-# desde la raíz del proyecto
-# reemplaza <PRIVATE_KEY> por una de las claves de anvil o tu cuenta local
+# from project root
+# replace <PRIVATE_KEY> with one from anvil or your local account
 forge create --private-key <PRIVATE_KEY> --constructor-args 100000000000000000000 10000000000000000000 src/KipuBank.sol:KipuBank --rpc-url http://127.0.0.1:8545
 ```
 
-* En el ejemplo arriba: `100000000000000000000` = `100 ether` (bankCap) y `10000000000000000000` = `10 ether` (maxWithdraw).
+* In this example: `100000000000000000000` = `100 ether` (bankCap) and `10000000000000000000` = `10 ether` (maxWithdraw).
 
-3. `forge create` te devolverá la dirección desplegada y la transacción.
+3. `forge create` will return the deployed contract address and tx hash.
 
 ---
 
-## Despliegue a testnet (ej. Goerli/Linea) con Foundry
+## Testnet Deployment (e.g., Goerli/Linea) with Foundry
 
-1. Añadir clave privada y RPC en variables de entorno o en `foundry.toml` (recomendado: variables de entorno).
+1. Export your private key and RPC URL as environment variables (recommended):
 
 ```bash
 export PRIVATE_KEY=0x...
 export RPC_URL=https://rpc.goerli.example
 ```
 
-2. Desplegar:
+2. Deploy:
 
 ```bash
 forge create --private-key $PRIVATE_KEY --rpc-url $RPC_URL --constructor-args 100000000000000000000 10000000000000000000 src/KipuBank.sol:KipuBank
 ```
 
-3. Verifica el contrato en el explorador usando la tx y el código fuente (Foundry/etherscan plugins o manualmente en el explorer).
+3. Verify the contract on the block explorer using the tx hash and source code (via Foundry plugins or manually).
 
 ---
 
-## Cómo interactuar con el contrato
+## How to Interact with the Contract
 
-A continuación ejemplos usando `cast` (Foundry) y comandos generales:
+Examples using `cast` (Foundry):
 
-> **Precondición:** conoce la dirección del contrato desplegado (`<CONTRACT_ADDRESS>`).
+> **Precondition:** you need the deployed contract address (`<CONTRACT_ADDRESS>`).
 
-### 1) Deposit — enviar ETH y que se registre en `_balances`
+### 1) Deposit — send ETH and update `_balances`
 
 ```bash
-# depositar 1 ETH desde la cuenta 0 de anvil (ejemplo)
+# deposit 1 ETH from a local account
 cast send <CONTRACT_ADDRESS> "deposit()" --from <SENDER_ADDRESS> --value 1000000000000000000 --rpc-url http://127.0.0.1:8545
 ```
 
-* `--value` en wei.
-* La función revertirá si el depósito hace que `address(this).balance > bankCap`.
+* `--value` in wei.
+* Reverts if `address(this).balance > bankCap`.
 
-### 2) Withdraw — retirar ETH
+### 2) Withdraw — withdraw ETH
 
 ```bash
-# retirar 0.5 ETH
+# withdraw 0.5 ETH
 cast send <CONTRACT_ADDRESS> "withdraw(uint256)" 500000000000000000 --from <SENDER_ADDRESS> --rpc-url http://127.0.0.1:8545
 ```
 
-* Revertirá si `_balances[msg.sender] < amount` o `amount > maxWithdraw`.
+* Reverts if `_balances[msg.sender] < amount` or `amount > maxWithdraw`.
 
-### 3) Consultar balance interno
+### 3) Check user balance
 
 ```bash
 cast call <CONTRACT_ADDRESS> "getBalance(address)" <USER_ADDRESS> --rpc-url http://127.0.0.1:8545
 ```
 
-### 4) Leer variables públicas
+### 4) Read public variables
 
 ```bash
 cast call <CONTRACT_ADDRESS> "bankCap()" --rpc-url http://127.0.0.1:8545
@@ -147,9 +149,9 @@ cast call <CONTRACT_ADDRESS> "maxWithdraw()" --rpc-url http://127.0.0.1:8545
 cast call <CONTRACT_ADDRESS> "totalDeposits()" --rpc-url http://127.0.0.1:8545
 ```
 
-### 5) Eventos
+### 5) Events
 
-* Puedes filtrar logs con `cast logs` o usar herramientas como Etherscan/Alchemy.
+You can filter logs with `cast logs` or via block explorer.
 
 ```bash
 cast logs --from-block 0 --to-block latest <CONTRACT_ADDRESS> 'SuccessfulDeposit(address,uint256)' --rpc-url http://127.0.0.1:8545
@@ -157,36 +159,30 @@ cast logs --from-block 0 --to-block latest <CONTRACT_ADDRESS> 'SuccessfulDeposit
 
 ---
 
-## Buenas prácticas adicionales
+## Additional Best Practices
 
-* Verifica el contrato en el block explorer si lo despliegas en una testnet pública.
-* Añade tests unitarios (Forge) para garantizar la lógica y las condiciones de revert.
-* Considera integrar OpenZeppelin `ReentrancyGuard` si prefieres la implementación probada y auditada.
-* Si necesitas cambiar parámetros después del deploy, añade un patrón de `Ownable`/`onlyOwner` con cuidado (no solicitado por el TP, pero útil en producción).
+* Verify the contract on the block explorer when deployed to a public testnet.
+* Add unit tests (Forge) for both positive and negative scenarios.
+* Consider using OpenZeppelin `ReentrancyGuard` for a proven implementation.
+* If parameters need to be changed after deployment, consider adding an `Ownable`/`onlyOwner` pattern (not required for this project, but useful in production).
 
 ---
 
-## Ejemplo de comandos rápidos (resumen)
+## Quick Command Summary
 
 ```bash
-# compilar
+# compile
 forge build
 
-# tests
+# run tests
 forge test
 
-# arrancar nodo local
+# start local node
 anvil
 
-# desplegar a local (ajusta PRIVATE_KEY)
+# deploy locally (adjust PRIVATE_KEY)
 forge create --private-key <PRIVATE_KEY> --constructor-args 100000000000000000000 10000000000000000000 src/KipuBank.sol:KipuBank --rpc-url http://127.0.0.1:8545
 
-# depositar 1 ETH
-cast send <CONTRACT_ADDRESS> "deposit()" --from <SENDER_ADDRESS> --value 1000000000000000000 --rpc-url http://127.0.0.1:8545
-
-# retirar 0.1 ETH
-cast send <CONTRACT_ADDRESS> "withdraw(uint256)" 100000000000000000 --from <SENDER_ADDRESS> --rpc-url http://127.0.0.1:8545
-
-# consultar balance
-cast call <CONTRACT_ADDRESS> "getBalance(address)" <SENDER_ADDRESS> --rpc-url http://127.0.0.1:8545
+# deposit 1 ETH
+cast send <CONTRACT_ADDRESS> "deposit()" --from <SENDER_ADDRESS> --value
 ```
